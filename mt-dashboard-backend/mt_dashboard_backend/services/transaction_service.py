@@ -7,6 +7,14 @@ from ..api.utils.time import JST, jst_str, jst_compact, now_jst
 import re
 import math
 
+def _date_key(value) -> tuple:
+    """取引日時の文字列（例 '2026/12/10 10:03:17'・'2026-12-10'）から (年, 月, 日) を取り出す。読めなければ最古扱い。"""
+    m = re.match(r'\s*(\d{4})[/-](\d{1,2})[/-](\d{1,2})', str(value or ''))
+    if not m:
+        return (0, 0, 0)
+    return tuple(int(g) for g in m.groups())
+
+
 class TransactionService(SheetsBase):
     """
     取引関連の操作を担当するサービス
@@ -72,7 +80,7 @@ class TransactionService(SheetsBase):
                     transaction_types[group_key] = transaction_type
             
             # 次に、データを再処理して、同じユーザーと時間の取引を同じ取引IDでグループ化
-            for row in data:
+            for row_index, row in enumerate(data):
                 if len(row) < len(headers):
                     continue
                     
@@ -134,6 +142,7 @@ class TransactionService(SheetsBase):
                         'status': status,
                         'transaction_type': transaction_type,
                         'user_name': transaction.get('user_name', ''),  # 2026/09/29 C列（シートのARRAYFORMULA）をAPIにも載せる
+                        '_row': row_index,  # 並び替え用（シートの入力順）
                     }
             
             # 税金と合計を計算（Decimal で誤差ゼロ、float の subtotal を文字列経由で取り込む）
@@ -144,8 +153,11 @@ class TransactionService(SheetsBase):
                 transaction['total'] = int(transaction['subtotal']) + transaction['tax']
                 result.append(transaction)
             
-            # 日付の降順でソート
-            result.sort(key=lambda x: x['date'], reverse=True)
+            # 2026/12/28 日付（日単位）の降順 → 同じ日はシートの入力順の新しい方を上に。
+            # 預入は時刻なし（0:00:00）で入ることが多く、時刻で並べると同じ日の売却より下に出てしまうため。
+            result.sort(key=lambda x: (_date_key(x['date']), x['_row']), reverse=True)
+            for transaction in result:
+                transaction.pop('_row', None)
             
             return result
             
