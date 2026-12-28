@@ -340,7 +340,14 @@ function processDeposit() {
       }
 
       // 【対策: リスク6】過去日付の時刻は 00:00:00 固定
-      transactionDate.setHours(0, 0, 0, 0);
+      // 2026/12/28 星さん電話: 今日の日付が入っている場合は確定した時刻で記録する
+      //（0:00 だと同じ日の売却より前の取引に見えるため）
+      const tz = Session.getScriptTimeZone();
+      if (Utilities.formatDate(transactionDate, tz, 'yyyyMMdd') === Utilities.formatDate(now, tz, 'yyyyMMdd')) {
+        transactionDate = now;
+      } else {
+        transactionDate.setHours(0, 0, 0, 0);
+      }
     } else {
       // === 日付入力なし → 当日日付（現行と同じ動作） ===
       transactionDate = now;
