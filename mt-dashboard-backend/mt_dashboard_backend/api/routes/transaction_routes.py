@@ -487,7 +487,7 @@ async def create_withdraw_transaction(
     current_user: dict = Depends(verify_api_key),
     _wt: None = Depends(require_withdraw_time),
 ):
-    """現物返却取引を作成（公開ハンドラ）。受付は 10:00〜12:30 / 14:30〜15:30 のみ。"""
+    """現物返却取引を作成（公開ハンドラ）。受付は相場更新後〜午前12:30／午後15:30（売却と同じ）。"""
     async with user_lock(current_user["user_id"]):
         return await _create_withdraw_transaction(transaction_data, current_user)
 

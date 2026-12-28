@@ -619,6 +619,7 @@ function MainContent() {
                 <WithdrawTransactionForm 
                   metals={metals} 
                   onWithdraw={handleWithdraw}
+                  priceUpdateTime={priceUpdateTime}
                 />
               </ProtectedRoute>
             }

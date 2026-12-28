@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { CircularProgress } from '@mui/material';
 import ConfirmationModal from '../CashTransaction/ConfirmationModal';
-import { isTransactionButtonVisible } from '../../utils/timeRestriction';
+import { isSaleAllowedNow } from '../../utils/timeRestriction';
 
 // 現物返却の下限（g）。サーバー側 WITHDRAW_MIN_G と同じ値。
 const WITHDRAW_MIN_G = 50;
@@ -22,11 +22,12 @@ interface WithdrawResult {
 interface WithdrawTransactionFormProps {
   metals: Metal[];
   onWithdraw: (withdrawAmounts: { [key: string]: number }) => Promise<WithdrawResult | null>;
+  priceUpdateTime?: string;
 }
 
 type WithdrawMode = 'specific' | 'full';
 
-const WithdrawTransactionForm: React.FC<WithdrawTransactionFormProps> = ({ metals, onWithdraw }) => {
+const WithdrawTransactionForm: React.FC<WithdrawTransactionFormProps> = ({ metals, onWithdraw, priceUpdateTime }) => {
   const navigate = useNavigate();
   const [withdrawMode, setWithdrawMode] = useState<WithdrawMode>('specific');
   const [withdrawAmounts, setWithdrawAmounts] = useState<{ [key: string]: number }>(() => {
@@ -47,18 +48,17 @@ const WithdrawTransactionForm: React.FC<WithdrawTransactionFormProps> = ({ metal
   const [isLoading, setIsLoading] = useState(false);
   const [showTransactionButton, setShowTransactionButton] = useState(false);
 
-  // 時間制限チェックを定期的に実行
+  // 2026/12/28 小倉指示: 現物返却も売却と同じ「相場更新後〜午前12:30／午後15:30」に統一
   useEffect(() => {
     const checkButtonVisibility = () => {
-      const isVisible = isTransactionButtonVisible();
-      setShowTransactionButton(isVisible);
+      setShowTransactionButton(isSaleAllowedNow(priceUpdateTime));
     };
 
     checkButtonVisibility(); // 初回チェック
-    const interval = setInterval(checkButtonVisibility, 60000); // 1分ごとにチェック
+    const interval = setInterval(checkButtonVisibility, 30000); // 30秒ごとにチェック
 
     return () => clearInterval(interval);
-  }, []);
+  }, [priceUpdateTime]);
 
   // 金のみをフィルタリングし、保有量が0より大きい金属のみを表示
   const filteredMetals = metals.filter(m => m.name === 'Au' && m.amount > 0);
@@ -381,7 +381,7 @@ const WithdrawTransactionForm: React.FC<WithdrawTransactionFormProps> = ({ metal
         </div>
       </div>
       
-      <div className="mt-2 text-left text-gray-500 text-xl font-bold">※現物返却は10:00〜12:30、14:30〜15:30の時間帯のみ利用可能です</div>
+      <div className="mt-2 text-left text-gray-500 text-xl font-bold">※現物返却は相場更新後〜午前12:30／午後は相場更新後〜15:30の間のみ可能です</div>
       
       <ConfirmationModal
         isOpen={isConfirmationOpen}
