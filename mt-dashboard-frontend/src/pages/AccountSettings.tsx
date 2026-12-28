@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Box, Paper, Typography, Button, Dialog, DialogTitle, DialogActions, DialogContent, TextField, CircularProgress } from '@mui/material';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link as RouterLink } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 
 export const AccountSettings = () => {
@@ -188,6 +188,11 @@ export const AccountSettings = () => {
               退会する
             </Button>
             */}
+          </Box>
+          {/* 2026/12/28 小倉指示: 約款・プライバシーポリシーはアカウント設定に置く（フッターからは削除） */}
+          <Box sx={{ mt: 4, pt: 3, borderTop: '1px solid #e5e7eb', display: 'flex', justifyContent: 'center', gap: 3, fontSize: 14 }}>
+            <RouterLink to="/terms" style={{ color: '#047857' }}>約款</RouterLink>
+            <RouterLink to="/privacy-policy" style={{ color: '#047857' }}>プライバシーポリシー</RouterLink>
           </Box>
         </Paper>
       </Box>

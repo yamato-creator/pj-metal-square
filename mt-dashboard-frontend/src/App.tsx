@@ -25,7 +25,7 @@ import { AccountSettings } from './pages/AccountSettings';
 import { MetalPriceChart } from './components/MetalPriceChart';
 import { useAuthCheck } from './hooks/useAuthCheck';
 import LandingPage from './pages/LandingPage';
-import PrivacyPolicy from './pages/PrivacyPolicy';
+import PrivacyPolicy, { Terms } from './pages/PrivacyPolicy';
 import { TimeRestrictedApp } from './components/TimeRestrictedApp';
 
 interface Metal {
@@ -210,12 +210,7 @@ const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
       <main className="flex-1 bg-gray-100">
         {children}
       </main>
-      {/* 2026/11/20 ログイン後もプライバシーポリシーを見られるように */}
-      <footer className="bg-gray-100 border-t border-gray-200 py-4 text-center text-sm">
-        <Link to="/privacy-policy" className="text-emerald-700 underline hover:text-emerald-900">
-          プライバシーポリシー
-        </Link>
-      </footer>
+      {/* 2026/12/28 フッターのプライバシーポリシーは削除（アカウント設定に約款と並べて移動） */}
     </div>
   );
 };
@@ -593,6 +588,7 @@ function MainContent() {
           <Route path="/register" element={<Navigate to="/" replace />} />
           {/* 2026/11/20 プライバシーポリシーはログイン後のみ表示（ログイン前はログイン画面へ） */}
           <Route path="/privacy-policy" element={<ProtectedRoute><PrivacyPolicy /></ProtectedRoute>} />
+          <Route path="/terms" element={<ProtectedRoute><Terms /></ProtectedRoute>} />
           <Route
             path="/dashboard"
             element={
