@@ -370,14 +370,20 @@ const WithdrawTransactionForm: React.FC<WithdrawTransactionFormProps> = ({ metal
           </table>
         </div>
         <div className="flex justify-end mt-4">
-          {showTransactionButton && (
-            <button
-              onClick={handleProceed}
-              className="px-4 py-2 bg-emerald-600 text-white rounded hover:bg-emerald-700"
-            >
-              返却手続きへ
-            </button>
-          )}
+          {/* 2026/12/28 小倉指示: 売却と同じく時間外もボタンを出したまま押せなくし、理由を表示 */}
+          <button
+            onClick={handleProceed}
+            disabled={!showTransactionButton}
+            className={`px-4 py-2 rounded text-white ${
+              showTransactionButton
+                ? 'bg-emerald-600 hover:bg-emerald-700'
+                : 'bg-gray-400 cursor-not-allowed'
+            }`}
+          >
+            {!priceUpdateTime
+              ? '読み込み中…'
+              : showTransactionButton ? '返却手続きへ' : '現物返却できない時間です'}
+          </button>
         </div>
       </div>
       
