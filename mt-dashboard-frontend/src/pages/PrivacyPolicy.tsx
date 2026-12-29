@@ -42,6 +42,6 @@ export const MarkdownDocPage: React.FC<{ docPath: string; label: string }> = ({ 
 };
 
 const PrivacyPolicy: React.FC = () => <MarkdownDocPage docPath="/privacy-policy.md" label="プライバシーポリシー" />;
-export const Terms: React.FC = () => <MarkdownDocPage docPath="/terms.md" label="約款" />;
+export const Terms: React.FC = () => <MarkdownDocPage docPath="/terms.md" label="利用規約" />;
 
 export default PrivacyPolicy;
